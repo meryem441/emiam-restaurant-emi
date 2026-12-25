@@ -1,0 +1,16 @@
+# Copier ce fichier vers emiam.properties et adapter les paramètres à votre environnement.
+http.port=8080
+app.base_url=http://localhost:8080
+app.https=false
+app.seed=true
+app.dev.emails=true
+
+# MySQL (base créée avec docs/mysql/00_creer_base.sql)
+db.url=jdbc:mysql://127.0.0.1:3306/emiam?useSSL=false&allowPublicKeyRetrieval=true
+db.user=emiam
+db.password=emiam
+
+# Pour utiliser H2 à la place, commenter les trois lignes MySQL et décommenter celles-ci :
+#db.url=jdbc:h2:file:./data/emiam;LOCK_TIMEOUT=10000
+#db.user=sa
+#db.password=

@@ -1,0 +1,111 @@
+-- Schéma MySQL d'Emiam (identique à celui que l'application crée automatiquement au premier lancement).
+-- Facultatif : mysql -u emiam -p emiam < docs/mysql/01_schema.sql
+
+USE emiam;
+
+CREATE TABLE IF NOT EXISTS parametres (
+  cle VARCHAR(60) NOT NULL PRIMARY KEY,
+  valeur VARCHAR(200) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS utilisateurs (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  nom VARCHAR(100) NOT NULL,
+  prenom VARCHAR(100) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  identifiant VARCHAR(40) NOT NULL UNIQUE,
+  mdp_hash VARCHAR(200) NOT NULL,
+  mdp_sel VARCHAR(100) NOT NULL,
+  role_nom VARCHAR(20) NOT NULL,
+  solde DECIMAL(12,2) DEFAULT 0 NOT NULL CHECK (solde >= 0),
+  actif BOOLEAN DEFAULT TRUE NOT NULL,
+  confirme BOOLEAN DEFAULT FALSE NOT NULL,
+  echecs INT DEFAULT 0 NOT NULL,
+  bloque_jusqua DATETIME NULL,
+  alertes_email BOOLEAN DEFAULT TRUE NOT NULL,
+  alerte_envoyee BOOLEAN DEFAULT FALSE NOT NULL,
+  cree_le DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS menus (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  date_menu DATE NOT NULL,
+  service VARCHAR(20) NOT NULL,
+  description VARCHAR(500) NOT NULL,
+  prix DECIMAL(10,2) NOT NULL CHECK (prix > 0),
+  places INT NOT NULL CHECK (places >= 1),
+  heure_debut VARCHAR(5) NOT NULL,
+  delai_reservation_h INT NULL,
+  delai_annulation_h INT NULL,
+  etat VARCHAR(10) NOT NULL,
+  UNIQUE (date_menu, service)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS reservations (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  menu_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  prix_paye DECIMAL(10,2) NOT NULL,
+  statut VARCHAR(12) NOT NULL,
+  cree_le DATETIME NOT NULL,
+  annule_le DATETIME NULL,
+  code_qr VARCHAR(40) NULL UNIQUE,
+  entree_le DATETIME NULL,
+  entree_par VARCHAR(150) NULL,
+  FOREIGN KEY (menu_id) REFERENCES menus(id),
+  FOREIGN KEY (user_id) REFERENCES utilisateurs(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS recharges (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  montant DECIMAL(10,2) NOT NULL,
+  statut VARCHAR(12) NOT NULL,
+  jeton VARCHAR(64) NOT NULL UNIQUE,
+  detail VARCHAR(200) NULL,
+  cree_le DATETIME NOT NULL,
+  mis_a_jour_le DATETIME NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES utilisateurs(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS operations (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  date_heure DATETIME NOT NULL,
+  type_op VARCHAR(20) NOT NULL,
+  description VARCHAR(300) NOT NULL,
+  montant DECIMAL(12,2) NOT NULL,
+  solde_avant DECIMAL(12,2) NOT NULL,
+  solde_apres DECIMAL(12,2) NOT NULL,
+  auteur VARCHAR(150) NOT NULL,
+  recharge_id BIGINT NULL,
+  reservation_id BIGINT NULL,
+  FOREIGN KEY (user_id) REFERENCES utilisateurs(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS jetons (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  type_jeton VARCHAR(12) NOT NULL,
+  hash VARCHAR(64) NOT NULL UNIQUE,
+  expire_le DATETIME NOT NULL,
+  utilise BOOLEAN DEFAULT FALSE NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES utilisateurs(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS emails (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  date_heure DATETIME NOT NULL,
+  destinataire VARCHAR(190) NOT NULL,
+  sujet VARCHAR(200) NOT NULL,
+  corps TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS journal (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  date_heure DATETIME NOT NULL,
+  auteur VARCHAR(150) NOT NULL,
+  evenement VARCHAR(60) NOT NULL,
+  details VARCHAR(400) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+

@@ -1,0 +1,29 @@
+# Compilation Java et Maven
+/out/
+/out-test/
+/target/
+/sources.txt
+
+# Données locales, exports et sauvegardes
+/data/
+/backups/
+*.sql.bak
+*.dump
+
+# Configuration locale (peut contenir des identifiants)
+/config/emiam.properties
+
+# Données personnelles d'étudiants : fichier réel, à garder en local
+/docs/mysql/02_etudiants_reels.sql
+
+# Journaux et fichiers temporaires
+*.log
+*.tmp
+*.swp
+
+# IDE et système
+/.idea/
+/.vscode/
+*.iml
+.DS_Store
+Thumbs.db
